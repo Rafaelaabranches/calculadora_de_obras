@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Novo Orçamento – Calculadora de Obras</title>
+    <h:outputStylesheet library="css" name="estilo.css"/>
+</h:head>
+
+<h:body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <a class="navbar-brand" href="orcamento.xhtml">
+            🏗️ Calculadora de Obras <span>| UniCEUB</span>
+        </a>
+        <div class="navbar-nav">
+            <a class="nav-link active" href="orcamento.xhtml">Novo Orçamento</a>
+            <a class="nav-link" href="consulta.xhtml">Consultar Orçamentos</a>
+            <a class="nav-link" href="/swagger-ui/index.html" target="_blank">API Docs</a>
+            <a class="nav-link" href="/h2-console" target="_blank">BD H2</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- ===== MENSAGENS GLOBAIS ===== -->
+        <h:messages globalOnly="true" layout="table"
+                    infoClass="msg-info"
+                    warnClass="msg-warn"
+                    errorClass="msg-error"
+                    showSummary="true"
+                    showDetail="true"/>
+
+        <!-- ===== FORMULÁRIO DE ORÇAMENTO ===== -->
+        <h:form id="frmOrcamento" rendered="#{!orcamentoBean.calculoRealizado}">
+
+            <!-- 1. Dados do Solicitante -->
+            <div class="card">
+                <div class="card-header">📋 Dados do Solicitante</div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label class="required" for="nomeUsuario">Nome do Cliente/Responsável</label>
+                            <h:inputText id="nomeUsuario"
+                                         value="#{orcamentoBean.nomeUsuario}"
+                                         placeholder="Ex.: João da Silva"
+                                         required="true"
+                                         requiredMessage="Informe o nome do responsável."/>
+                            <h:message for="nomeUsuario" errorClass="msg-error"/>
+                        </div>
+                        <div class="form-group half">
+                            <label class="required" for="tipoCalculo">Tipo de Cálculo</label>
+                            <h:selectOneMenu id="tipoCalculo"
+                                             value="#{orcamentoBean.tipoCalculo}">
+                                <f:selectItem itemValue="CONCRETO" itemLabel="Concreto – Volume de Viga Baldrame (m³)"/>
+                                <f:selectItem itemValue="TIJOLO"   itemLabel="Tijolos – Quantidade para Paredes"/>
+                            </h:selectOneMenu>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Planta Baixa: tabela de paredes (grafo G=(V,A)) -->
+            <div class="card">
+                <div class="card-header">🗺️ Planta Baixa – Paredes (Grafo G = V, A)</div>
+                <div class="card-body">
+
+                    <p style="color:#666;margin-bottom:14px;">
+                        Informe cada parede da planta. Cada linha representa uma aresta do grafo
+                        (Vértice Origem → Destino). Marque as aberturas (porta/janela) presentes
+                        naquela parede.
+                    </p>
+
+                    <div style="overflow-x:auto;">
+                        <table class="table-paredes">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>V. Origem</th>
+                                    <th>V. Destino</th>
+                                    <th>Comp. (m)</th>
+                                    <th>Espes. (m)</th>
+                                    <th>Alt. Parede (m)</th>
+                                    <th>Porta</th>
+                                    <th title="Largura × Altura da porta (m)">Larg. Porta</th>
+                                    <th>Alt. Porta</th>
+                                    <th>Janela</th>
+                                    <th title="Largura × Altura da janela (m)">Larg. Jan.</th>
+                                    <th>Alt. Jan.</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ui:repeat value="#{orcamentoBean.paredes}" var="p" varStatus="s">
+                                    <tr>
+                                        <td>
+                                            <h:inputText value="#{p.id}" size="4"
+                                                         placeholder="a#{s.index+1}"/>
+                                        </td>
+                                        <td>
+                                            <h:inputText value="#{p.verticeOrigem}" size="4"
+                                                         placeholder="V#{s.index+1}"/>
+                                        </td>
+                                        <td>
+                                            <h:inputText value="#{p.verticeDestino}" size="4"
+                                                         placeholder="V#{s.index+2}"/>
+                                        </td>
+                                        <td>
+                                            <h:inputText value="#{p.comprimento}"
+                                                         converter="javax.faces.Double"
+                                                         placeholder="5.0"/>
+                                        </td>
+                                        <td>
+                                            <h:inputText value="#{p.espessura}"
+                                                         converter="javax.faces.Double"
+                                                         placeholder="0.15"/>
+                                        </td>
+                                        <td>
+                                            <h:inputText value="#{p.alturaParede}"
+                                                         converter="javax.faces.Double"
+                                                         placeholder="2.80"/>
+                                        </td>
+                                        <!-- Porta -->
+                                        <td style="text-align:center;">
+                                            <h:selectBooleanCheckbox value="#{p.possuiPorta}"/>
+                                        </td>
+                                        <td>
+                                            <h:inputText value="#{p.larguraPorta}"
+                                                         converter="javax.faces.Double"
+                                                         placeholder="0.90"
+                                                         disabled="#{!p.possuiPorta}"/>
+                                        </td>
+                                        <td>
+                                            <h:inputText value="#{p.alturaPorta}"
+                                                         converter="javax.faces.Double"
+                                                         placeholder="2.10"
+                                                         disabled="#{!p.possuiPorta}"/>
+                                        </td>
+                                        <!-- Janela -->
+                                        <td style="text-align:center;">
+                                            <h:selectBooleanCheckbox value="#{p.possuiJanela}"/>
+                                        </td>
+                                        <td>
+                                            <h:inputText value="#{p.larguraJanela}"
+                                                         converter="javax.faces.Double"
+                                                         placeholder="1.50"
+                                                         disabled="#{!p.possuiJanela}"/>
+                                        </td>
+                                        <td>
+                                            <h:inputText value="#{p.alturaJanela}"
+                                                         converter="javax.faces.Double"
+                                                         placeholder="1.20"
+                                                         disabled="#{!p.possuiJanela}"/>
+                                        </td>
+                                        <td>
+                                            <h:commandButton value="✕"
+                                                             action="#{orcamentoBean.removerParede(s.index)}"
+                                                             styleClass="btn btn-danger btn-sm"
+                                                             title="Remover parede"/>
+                                        </td>
+                                    </tr>
+                                </ui:repeat>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="action-bar" style="margin-top:12px;">
+                        <h:commandButton value="+ Adicionar Parede"
+                                         action="#{orcamentoBean.adicionarParede}"
+                                         styleClass="btn btn-secondary btn-sm"/>
+                        <span style="color:#888;font-size:12px;">
+                            #{orcamentoBean.paredes.size()} parede(s) cadastrada(s)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Parâmetros do Cálculo -->
+            <div class="card">
+                <div class="card-header">⚙️ Parâmetros do Cálculo</div>
+                <div class="card-body">
+
+                    <!-- Parâmetros de Concreto -->
+                    <c:if test="#{orcamentoBean.tipoConcreto}">
+                        <div class="params-panel">
+                            <h4>🏛️ Parâmetros – Viga Baldrame (Concreto)</h4>
+                            <div class="form-row">
+                                <div class="form-group third">
+                                    <label class="required" for="alturaViga">
+                                        Altura da Viga (m)
+                                    </label>
+                                    <h:inputText id="alturaViga"
+                                                 value="#{orcamentoBean.alturaViga}"
+                                                 converter="javax.faces.Double"
+                                                 placeholder="Ex.: 0.30"/>
+                                    <h:message for="alturaViga" errorClass="msg-error"/>
+                                    <small style="color:#888;">
+                                        Fórmula: Comp × Espes × AltViga por parede
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </c:if>
+
+                    <!-- Parâmetros de Tijolo -->
+                    <c:if test="#{orcamentoBean.tipoTijolo}">
+                        <div class="params-panel">
+                            <h4>🧱 Parâmetros – Tijolos</h4>
+                            <div class="form-row">
+                                <div class="form-group quarter">
+                                    <label class="required" for="larguraTijolo">Largura do Tijolo (m)</label>
+                                    <h:inputText id="larguraTijolo"
+                                                 value="#{orcamentoBean.larguraTijolo}"
+                                                 converter="javax.faces.Double"
+                                                 placeholder="Ex.: 0.30"/>
+                                    <h:message for="larguraTijolo" errorClass="msg-error"/>
+                                </div>
+                                <div class="form-group quarter">
+                                    <label class="required" for="alturaTijolo">Altura do Tijolo (m)</label>
+                                    <h:inputText id="alturaTijolo"
+                                                 value="#{orcamentoBean.alturaTijolo}"
+                                                 converter="javax.faces.Double"
+                                                 placeholder="Ex.: 0.20"/>
+                                    <h:message for="alturaTijolo" errorClass="msg-error"/>
+                                </div>
+                                <div class="form-group quarter">
+                                    <label class="required" for="percentualPerda">% de Perda</label>
+                                    <h:inputText id="percentualPerda"
+                                                 value="#{orcamentoBean.percentualPerda}"
+                                                 converter="javax.faces.Double"
+                                                 placeholder="Ex.: 10.0"/>
+                                    <h:message for="percentualPerda" errorClass="msg-error"/>
+                                </div>
+                                <div class="form-group quarter" style="justify-content:flex-end;">
+                                    <small style="color:#888;padding-top:20px;">
+                                        Área Tijolo = Larg × Alt<br/>
+                                        Qtd = ⌈Área Líquida / Área Tijolo⌉
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </c:if>
+
+                    <!-- Botão de Calcular -->
+                    <div class="action-bar" style="margin-top:8px;">
+                        <h:commandButton value="🔢 Calcular e Gerar Orçamento"
+                                         action="#{orcamentoBean.calcular}"
+                                         styleClass="btn btn-primary"/>
+                    </div>
+                </div>
+            </div>
+
+        </h:form>
+
+        <!-- ===== RESULTADO DO ORÇAMENTO ===== -->
+        <h:panelGroup rendered="#{orcamentoBean.calculoRealizado}">
+            <div class="card">
+                <div class="card-header">✅ Orçamento Gerado com Sucesso</div>
+                <div class="card-body">
+                    <div class="resultado-box">
+                        <h3>Orçamento Calculado</h3>
+                        <p style="color:#555;margin-bottom:8px;">
+                            Guarde o número abaixo para consultar este orçamento a qualquer momento:
+                        </p>
+                        <div class="resultado-numero">
+                            #{orcamentoBean.orcamentoGerado.numeroOrcamento}
+                        </div>
+                        <div class="resultado-detalhe">
+                            <strong>Cliente:</strong> #{orcamentoBean.orcamentoGerado.nomeUsuario}<br/>
+                            <strong>Tipo de Cálculo:</strong> #{orcamentoBean.orcamentoGerado.tipoCalculo}<br/>
+                            <strong>Paredes Processadas:</strong> #{orcamentoBean.orcamentoGerado.quantidadeParedes}<br/>
+                            <strong>Resultado:</strong> #{orcamentoBean.orcamentoGerado.resumoResultado}<br/>
+                            <strong>Data:</strong> #{orcamentoBean.orcamentoGerado.dataCriacao}
+                        </div>
+                    </div>
+
+                    <div class="action-bar" style="margin-top:16px;">
+                        <h:form>
+                            <h:commandButton value="📄 Novo Orçamento"
+                                             action="#{orcamentoBean.novoOrcamento}"
+                                             styleClass="btn btn-primary"/>
+                        </h:form>
+                        <a href="consulta.xhtml" class="btn btn-info">🔍 Consultar Orçamentos</a>
+                    </div>
+                </div>
+            </div>
+        </h:panelGroup>
+
+    </div>
+
+    <!-- ===== RODAPÉ ===== -->
+    <footer>
+        Calculadora de Materiais para Obra Residencial – UniCEUB | Desenvolvimento de Sistemas
+    </footer>
+
+</h:body>
+</html>

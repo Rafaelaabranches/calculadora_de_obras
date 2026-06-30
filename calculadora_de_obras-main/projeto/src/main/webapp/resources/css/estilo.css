@@ -1,0 +1,233 @@
+/* ============================================================
+   Calculadora de Materiais para Obra Residencial – Estilos JSF
+   Disciplina: Desenvolvimento de Sistemas | UniCEUB
+   ============================================================ */
+
+/* --- Reset e Base --- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6f9;
+    color: #333;
+    font-size: 14px;
+}
+
+/* --- Barra de Navegação --- */
+.navbar {
+    background: linear-gradient(135deg, #c0392b 0%, #922b21 100%);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+
+.navbar-brand {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.navbar-brand span { font-weight: 300; opacity: .85; }
+
+.navbar-nav { display: flex; gap: 6px; }
+
+.nav-link {
+    color: rgba(255,255,255,.85);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    transition: background .2s;
+}
+
+.nav-link:hover, .nav-link.active {
+    background: rgba(255,255,255,.18);
+    color: #fff;
+}
+
+/* --- Container Principal --- */
+.container {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 16px;
+}
+
+/* --- Cards --- */
+.card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.12);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+
+.card-header {
+    background: #c0392b;
+    color: #fff;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.card-body { padding: 20px; }
+
+/* --- Formulários --- */
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { flex: 1 1 100%; }
+.form-group.half { flex: 1 1 calc(50% - 8px); min-width: 180px; }
+.form-group.third { flex: 1 1 calc(33% - 11px); min-width: 150px; }
+.form-group.quarter { flex: 1 1 calc(25% - 12px); min-width: 130px; }
+
+label { font-weight: 600; color: #555; font-size: 13px; }
+label.required::after { content: " *"; color: #c0392b; }
+
+input[type="text"], input[type="number"], select {
+    border: 1px solid #d0d5dd;
+    border-radius: 5px;
+    padding: 8px 10px;
+    font-size: 13px;
+    transition: border-color .2s, box-shadow .2s;
+    width: 100%;
+    background: #fff;
+}
+
+input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: #c0392b;
+    box-shadow: 0 0 0 3px rgba(192,57,43,.12);
+    outline: none;
+}
+
+input[type="checkbox"] { width: 16px; height: 16px; accent-color: #c0392b; cursor: pointer; }
+
+.check-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+
+/* --- Botões --- */
+.btn {
+    border: none;
+    border-radius: 5px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn:active { transform: scale(.98); }
+
+.btn-primary   { background: #c0392b; color: #fff; }
+.btn-primary:hover { background: #a93226; }
+
+.btn-secondary { background: #6c757d; color: #fff; }
+.btn-secondary:hover { background: #5a6268; }
+
+.btn-success   { background: #27ae60; color: #fff; }
+.btn-success:hover { background: #1e8449; }
+
+.btn-danger    { background: #e74c3c; color: #fff; padding: 5px 10px; font-size: 12px; }
+.btn-danger:hover { background: #c0392b; }
+
+.btn-info      { background: #2980b9; color: #fff; }
+.btn-info:hover { background: #2471a3; }
+
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.action-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* --- Tabela de Paredes --- */
+.table-paredes { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table-paredes th {
+    background: #922b21;
+    color: #fff;
+    padding: 9px 8px;
+    text-align: left;
+    font-weight: 600;
+}
+.table-paredes td { padding: 7px 8px; border-bottom: 1px solid #eee; vertical-align: middle; }
+.table-paredes tr:hover td { background: #fdf2f2; }
+.table-paredes input[type="number"] { width: 80px; padding: 5px 6px; }
+.table-paredes input[type="text"]   { width: 60px; }
+
+/* --- Painel de Parâmetros --- */
+.params-panel {
+    background: #fdf2f2;
+    border: 1px solid #f5b7b1;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+.params-panel h4 { color: #922b21; margin-bottom: 12px; font-size: 14px; }
+
+/* --- Resultado / Sucesso --- */
+.resultado-box {
+    background: #eafaf1;
+    border: 1px solid #a9dfbf;
+    border-radius: 6px;
+    padding: 20px;
+}
+.resultado-box h3 { color: #1e8449; margin-bottom: 12px; }
+.resultado-numero {
+    font-size: 22px;
+    font-weight: 700;
+    color: #c0392b;
+    letter-spacing: 1px;
+    margin: 8px 0;
+}
+.resultado-detalhe { color: #555; line-height: 1.7; }
+
+/* --- Mensagens JSF --- */
+.msg-info  { background:#d6eaf8; border-left:4px solid #2980b9; padding:10px 14px; border-radius:4px; margin-bottom:12px; }
+.msg-warn  { background:#fef9e7; border-left:4px solid #f39c12; padding:10px 14px; border-radius:4px; margin-bottom:12px; }
+.msg-error { background:#fdedec; border-left:4px solid #e74c3c; padding:10px 14px; border-radius:4px; margin-bottom:12px; }
+
+/* --- Tabela de Consulta --- */
+.table-resultados { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table-resultados th {
+    background: #2c3e50;
+    color: #fff;
+    padding: 10px 12px;
+    text-align: left;
+}
+.table-resultados td { padding: 9px 12px; border-bottom: 1px solid #eee; }
+.table-resultados tr:hover td { background: #f8f9fa; }
+
+.badge-concreto { background:#2980b9; color:#fff; border-radius:12px; padding:3px 10px; font-size:11px; font-weight:600; }
+.badge-tijolo   { background:#d35400; color:#fff; border-radius:12px; padding:3px 10px; font-size:11px; font-weight:600; }
+
+/* --- Empty State --- */
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #888;
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+/* --- Rodapé --- */
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #999;
+    font-size: 12px;
+    border-top: 1px solid #e0e0e0;
+    margin-top: 40px;
+}

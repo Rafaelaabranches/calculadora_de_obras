@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:c="jakarta.tags.core"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Consulta de Orçamentos – Calculadora de Obras</title>
+    <h:outputStylesheet library="css" name="estilo.css"/>
+</h:head>
+
+<h:body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <a class="navbar-brand" href="orcamento.xhtml">
+            🏗️ Calculadora de Obras <span>| UniCEUB</span>
+        </a>
+        <div class="navbar-nav">
+            <a class="nav-link" href="orcamento.xhtml">Novo Orçamento</a>
+            <a class="nav-link active" href="consulta.xhtml">Consultar Orçamentos</a>
+            <a class="nav-link" href="/swagger-ui/index.html" target="_blank">API Docs</a>
+            <a class="nav-link" href="/h2-console" target="_blank">BD H2</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- ===== MENSAGENS ===== -->
+        <h:messages globalOnly="true" layout="table"
+                    infoClass="msg-info"
+                    warnClass="msg-warn"
+                    errorClass="msg-error"
+                    showSummary="true"
+                    showDetail="true"/>
+
+        <!-- ===== BUSCA POR NÚMERO ===== -->
+        <div class="card">
+            <div class="card-header">🔢 Buscar por Número do Orçamento</div>
+            <div class="card-body">
+                <h:form id="frmBuscaNumero">
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="filtroNumero">Número do Orçamento</label>
+                            <h:inputText id="filtroNumero"
+                                         value="#{consultaBean.filtroNumero}"
+                                         placeholder="Ex.: ORC-20260630-0001"
+                                         style="text-transform:uppercase;letter-spacing:1px;"/>
+                        </div>
+                        <div class="form-group" style="justify-content:flex-end;padding-top:19px;">
+                            <h:commandButton value="🔍 Buscar"
+                                             action="#{consultaBean.buscarPorNumero}"
+                                             styleClass="btn btn-primary"/>
+                        </div>
+                    </div>
+                </h:form>
+
+                <!-- Resultado da busca por número -->
+                <h:panelGroup rendered="#{consultaBean.encontrado}">
+                    <div class="resultado-box" style="margin-top:16px;">
+                        <h3>Orçamento Encontrado</h3>
+                        <div class="resultado-numero">
+                            #{consultaBean.orcamentoEncontrado.numeroOrcamento}
+                        </div>
+                        <div class="resultado-detalhe">
+                            <strong>Cliente:</strong>
+                                #{consultaBean.orcamentoEncontrado.nomeUsuario}<br/>
+                            <strong>Tipo:</strong>
+                            <c:choose>
+                                <c:when test="#{consultaBean.orcamentoEncontrado.tipoCalculo == 'CONCRETO'}">
+                                    <span class="badge-concreto">CONCRETO</span>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="badge-tijolo">TIJOLOS</span>
+                                </c:otherwise>
+                            </c:choose>
+                            <br/>
+                            <strong>Paredes:</strong>
+                                #{consultaBean.orcamentoEncontrado.quantidadeParedes}<br/>
+                            <strong>Resultado:</strong>
+                                #{consultaBean.orcamentoEncontrado.resumoResultado}<br/>
+                            <strong>Data/Hora:</strong>
+                                #{consultaBean.orcamentoEncontrado.dataCriacao}
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </div>
+        </div>
+
+        <!-- ===== BUSCA POR NOME ===== -->
+        <div class="card">
+            <div class="card-header">👤 Buscar por Nome do Cliente</div>
+            <div class="card-body">
+                <h:form id="frmBuscaNome">
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="filtroNome">Nome do Cliente (parcial aceito)</label>
+                            <h:inputText id="filtroNome"
+                                         value="#{consultaBean.filtroNome}"
+                                         placeholder="Ex.: João"/>
+                        </div>
+                        <div class="form-group" style="justify-content:flex-end;padding-top:19px;gap:8px;flex-direction:row;">
+                            <h:commandButton value="🔍 Buscar"
+                                             action="#{consultaBean.buscarPorNome}"
+                                             styleClass="btn btn-primary"/>
+                            <h:commandButton value="↺ Limpar"
+                                             action="#{consultaBean.limpar}"
+                                             styleClass="btn btn-secondary"/>
+                        </div>
+                    </div>
+                </h:form>
+            </div>
+        </div>
+
+        <!-- ===== LISTA DE RESULTADOS ===== -->
+        <div class="card">
+            <div class="card-header">
+                📋 Orçamentos
+                <span style="font-weight:400;font-size:13px;opacity:.8;">
+                    (#{consultaBean.resultados != null ? consultaBean.resultados.size() : 0} registro(s))
+                </span>
+            </div>
+            <div class="card-body">
+
+                <c:choose>
+                    <c:when test="#{consultaBean.temResultados}">
+                        <div style="overflow-x:auto;">
+                            <table class="table-resultados">
+                                <thead>
+                                    <tr>
+                                        <th>Número</th>
+                                        <th>Cliente</th>
+                                        <th>Tipo</th>
+                                        <th>Paredes</th>
+                                        <th>Resultado</th>
+                                        <th>Data/Hora</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ui:repeat value="#{consultaBean.resultados}" var="orc">
+                                        <tr>
+                                            <td>
+                                                <strong style="color:#c0392b;letter-spacing:.5px;">
+                                                    #{orc.numeroOrcamento}
+                                                </strong>
+                                            </td>
+                                            <td>#{orc.nomeUsuario}</td>
+                                            <td>
+                                                <c:choose>
+                                                    <c:when test="#{orc.tipoCalculo == 'CONCRETO'}">
+                                                        <span class="badge-concreto">CONCRETO</span>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <span class="badge-tijolo">TIJOLOS</span>
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </td>
+                                            <td style="text-align:center;">
+                                                #{orc.quantidadeParedes}
+                                            </td>
+                                            <td style="max-width:380px;white-space:normal;">
+                                                #{orc.resumoResultado}
+                                            </td>
+                                            <td style="white-space:nowrap;">
+                                                #{orc.dataCriacao}
+                                            </td>
+                                        </tr>
+                                    </ui:repeat>
+                                </tbody>
+                            </table>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="empty-state">
+                            <div class="icon">📭</div>
+                            <p>Nenhum orçamento encontrado.</p>
+                            <p style="margin-top:8px;">
+                                <a href="orcamento.xhtml" class="btn btn-primary btn-sm">
+                                    Criar primeiro orçamento
+                                </a>
+                            </p>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== RODAPÉ ===== -->
+    <footer>
+        Calculadora de Materiais para Obra Residencial – UniCEUB | Desenvolvimento de Sistemas
+    </footer>
+
+</h:body>
+</html>
